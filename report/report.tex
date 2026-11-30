@@ -1,0 +1,280 @@
+% ============================================================
+%  Observatoire de la transition énergétique
+%  Rapport du projet de data visualisation
+%  Compilation : pdflatex report.tex (deux fois)
+% ============================================================
+\documentclass[11pt,a4paper]{article}
+
+% ---------- À modifier ---------------------------------------
+\newcommand{\studentname}{Eya Dhrif}
+\newcommand{\professor}{Nom du professeur}
+\newcommand{\department}{Département de Génie Mathématique}
+\newcommand{\program}{Mathématiques Appliquées et Modélisation}
+% -------------------------------------------------------------
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[a4paper,top=2.2cm,bottom=2.2cm,left=2.3cm,right=2.3cm,headheight=14pt]{geometry}
+\usepackage{graphicx,booktabs,tabularx,array,xcolor,microtype,enumitem}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{titlesec,fancyhdr,tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage[hidelinks]{hyperref}
+\usepackage{textcomp}
+
+\renewcommand{\figurename}{Figure}
+\renewcommand{\tablename}{Tableau}
+\renewcommand{\refname}{Références}
+
+\definecolor{secgray}{RGB}{95,95,95}
+\definecolor{linkblue}{RGB}{38,84,140}
+\definecolor{accent}{RGB}{37,125,224}
+\hypersetup{colorlinks=true,linkcolor=linkblue,urlcolor=linkblue,citecolor=linkblue}
+
+\titleformat{\section}{\Large\bfseries\color{secgray}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\color{secgray}}{\thesubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{12pt}{5pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\linespread{1.06}
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=1.4em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Observatoire de la transition énergétique}
+\fancyhead[R]{\small\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\renewcommand{\headrulewidth}{0.5pt}
+
+\newcommand{\co}{CO\textsubscript{2}}
+
+\begin{document}
+
+% ======================= PAGE DE GARDE ======================
+\begin{titlepage}
+\centering
+\begin{minipage}{0.3\textwidth}\raggedright\includegraphics[height=1.6cm]{figures/logo_univ.png}\end{minipage}%
+\begin{minipage}{0.4\textwidth}\centering\includegraphics[height=2.0cm]{figures/logo_tunisie.png}\end{minipage}%
+\begin{minipage}{0.3\textwidth}\raggedleft\includegraphics[height=1.4cm]{figures/logo_ensit.png}\end{minipage}
+
+\vspace{0.6cm}\rule{\textwidth}{1pt}\vspace{0.5cm}
+
+{\large\bfseries UNIVERSITÉ DE TUNIS\\[4pt]
+ÉCOLE NATIONALE SUPÉRIEURE D'INGÉNIEURS DE TUNIS\\[4pt]}
+{\normalsize\bfseries\MakeUppercase{\department}\par}
+
+\vspace{0.4cm}\rule{\textwidth}{0.5pt}\vspace{1.2cm}
+
+{\LARGE\bfseries Rapport du projet de data visualisation\par}
+\vspace{0.2cm}
+{\large\bfseries \program\par}
+
+\vspace{1cm}
+Présenté par\\[6pt]
+{\LARGE\bfseries \studentname\par}
+
+\vspace{0.9cm}
+\rule{0.85\textwidth}{0.5pt}\\[10pt]
+{\fontsize{28}{34}\selectfont\bfseries Observatoire de la\\[4pt] transition énergétique\par}
+\vspace{0.3cm}
+{\Large\bfseries Un tableau de bord interactif des émissions de \co{}\\ et du mix énergétique pour guider les décideurs\par}
+\vspace{0.2cm}
+\rule{0.85\textwidth}{0.5pt}
+
+\vspace{1cm}
+{\large Étude de cas : l'objectif tunisien de 35\,\% d'électricité renouvelable en 2030\par}
+
+\vfill
+
+\textbf{Année universitaire :} 2026--2027
+\end{titlepage}
+
+% ======================= INTRODUCTION =======================
+\section*{Introduction générale}
+\markboth{Introduction générale}{}
+
+Les émissions mondiales de \co{} ont atteint 39,0\,Gt en 2025, soit 71\,\% de plus qu'en 1990. Les données qui décrivent cette évolution sont publiques, mais dispersées dans des fichiers de dizaines de colonnes et de milliers de lignes. Un ministre ou un analyste de l'énergie ne peut pas en tirer une décision sans un outil qui les rende lisibles.
+
+Ce projet construit cet outil : l'\emph{Observatoire de la transition énergétique}, un tableau de bord web interactif qui visualise les émissions et le mix énergétique de 220 pays de 1990 à 2025. Il va d'une vue mondiale au diagnostic d'un pays, puis à la comparaison entre pays, jusqu'à un module d'aide à la décision qui répond à une question concrète : \emph{au rythme actuel, un pays atteindra-t-il son objectif d'énergies renouvelables ?} Nous l'appliquons à la Tunisie, qui vise 35\,\% d'électricité renouvelable en 2030~\cite{bn2025,wmc2026}.
+
+Le rapport présente le cadre du projet, les données, la conception et la réalisation de l'application, puis les résultats obtenus pour la Tunisie.
+
+% ======================= 1. CADRE ===========================
+\section{Cadre du projet}
+
+\subsection{Problématique}
+Les données énergétiques décrivent des flux complexes : des sources primaires (gaz, charbon, soleil, vent) vers la production d'électricité, et de la combustion des énergies fossiles vers les émissions de \co{}. Un décideur doit voir trois choses à la fois : où en est le pays, comment il y est arrivé, et à quelle distance il se trouve de ses objectifs. Des tableaux statiques ne montrent bien aucune des trois. D'où la question : \emph{comment rendre ces flux de données compréhensibles et utiles pour piloter une politique de transition énergétique ?}
+
+\subsection{Objectifs et exigences}
+Les exigences du tableau~\ref{tab:req} découlent de cette question et du cahier des charges (une application intégrée et interactive alimentée par des fichiers CSV).
+
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{ID} & \textbf{Exigence} \\
+\midrule
+E1 & \textbf{Vue mondiale.} Situer chaque pays sur une carte, dans le temps, pour plusieurs indicateurs. \\
+E2 & \textbf{Diagnostic pays.} Montrer les émissions par source, le mix électrique et les flux d'énergie de tout pays. \\
+E3 & \textbf{Comparaison.} Comparer jusqu'à cinq pays ou régions sur un même indicateur. \\
+E4 & \textbf{Aide à la décision.} Projeter la trajectoire vers un objectif réglable et produire des recommandations. \\
+E5 & \textbf{Transparence.} Donner accès aux chiffres bruts, à leurs sources et à un export des données filtrées. \\
+E6 & \textbf{Ergonomie.} Interactif, lisible par les daltoniens, utilisable sur téléphone, thèmes clair et sombre. \\
+\bottomrule
+\end{tabularx}
+\caption{Exigences de l'Observatoire de la transition énergétique}
+\label{tab:req}
+\end{table}
+
+% ======================= 2. DONNÉES =========================
+\section{Données}
+
+\subsection{Sources}
+L'application utilise deux fichiers CSV publics d'Our World in Data (OWID), publiés sur GitHub et mis à jour chaque année (tableau~\ref{tab:data}).
+
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}l l r X@{}}
+\toprule
+\textbf{Fichier} & \textbf{Producteurs} & \textbf{Taille} & \textbf{Variables utilisées} \\
+\midrule
+\texttt{owid-co2-data.csv}~\cite{owidco2} & Global Carbon Project & 15\,Mo & \co{} total, par habitant, par combustible (charbon, pétrole, gaz, ciment, torchage), part mondiale, PIB, population \\
+\texttt{owid-energy-data.csv}~\cite{owidenergy} & Energy Institute, Ember, EIA & 9\,Mo & Énergie primaire, énergie par habitant, production électrique et part de chaque source \\
+\bottomrule
+\end{tabularx}
+\caption{Sources des données}
+\label{tab:data}
+\end{table}
+
+\subsection{Chaîne de préparation}
+Un script Python (\texttt{scripts/prepare\_data.py}, pandas) transforme les 24\,Mo de fichiers bruts en un seul CSV de 1,6\,Mo lu par l'application. Il (1)~garde 36 indicateurs utiles, (2)~fusionne les deux tables sur la clé \emph{pays + année}, (3)~garde la période 1990--2025, (4)~sépare 220 pays (code ISO valide) et 12 régions (Monde, continents, groupes de revenu) et supprime les autres agrégats, (5)~retire les micro-territoires sans donnée de \co{} depuis 2015, et (6)~calcule le PIB par habitant. Le résultat, \texttt{public/data/energy\_co2.csv}, compte 8\,352 lignes.
+
+\subsection{Qualité des données}
+Le PIB s'arrête en 2022, et la consommation d'énergie primaire par source manque pour de nombreux pays, dont la Tunisie. Le tableau de bord modélise donc les flux d'énergie à partir de la production électrique, mieux couverte. Quand une valeur manque pour l'année choisie, l'interface affiche la dernière valeur disponible avec son année : l'utilisateur sait toujours de quand date un chiffre.
+
+% ======================= 3. CONCEPTION ======================
+\section{Conception et réalisation}
+
+\subsection{Architecture}
+Le tableau de bord est une application React monopage. Tout s'exécute dans le navigateur, sans serveur ni base de données, ce qui le rend simple à lancer et à déployer (figure~\ref{fig:archi}).
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=gray!70,rounded corners=3pt,align=center,font=\small,minimum height=1.15cm,text width=2.75cm,inner sep=3pt},
+  key/.style={box,draw=accent,fill=accent!10,line width=0.9pt},
+  tab/.style={draw=gray!70,rounded corners=3pt,align=center,font=\footnotesize,text width=2.3cm,minimum height=0.85cm,fill=white},
+  arr/.style={-{Latex[length=2mm]},gray!80,line width=0.7pt},
+  node distance=0.55cm]
+\node[box] (raw) {\textbf{Données brutes}\\ \scriptsize OWID, 2 CSV, 24\,Mo};
+\node[box,right=of raw] (prep) {\textbf{Préparation}\\ \scriptsize Python, pandas};
+\node[key,right=of prep] (csv) {\textbf{energy\_co2.csv}\\ \scriptsize 8\,352 lignes, 1,6\,Mo};
+\node[box,right=of csv] (app) {\textbf{Application React}\\ \scriptsize PapaParse, état partagé};
+\draw[arr] (raw)--(prep); \draw[arr] (prep)--(csv); \draw[arr] (csv)--(app);
+\node[tab,below=1.15cm of raw.south west,anchor=north west,xshift=0.1cm] (t1) {\textbf{Vue mondiale}\\ carte, top 10};
+\node[tab,right=0.25cm of t1] (t2) {\textbf{Profil pays}\\ sources, Sankey};
+\node[tab,right=0.25cm of t2] (t3) {\textbf{Comparer}\\ courbes, nuage};
+\node[tab,right=0.25cm of t3] (t4) {\textbf{Décision}\\ trajectoire 2030};
+\node[tab,right=0.25cm of t4] (t5) {\textbf{Données}\\ table, export};
+\begin{scope}[on background layer]
+\node[draw=gray!60,fill=gray!8,rounded corners=4pt,fit=(t1)(t5),inner sep=6pt,label={[font=\footnotesize\bfseries,anchor=south west,yshift=-1pt]north west:Cinq onglets (\texttt{src/pages}) --- graphiques Recharts et carte d3-geo}] (tabs) {};
+\end{scope}
+\draw[arr] (app.south) -- (app.south |- tabs.north);
+\end{tikzpicture}
+\caption{Architecture : un seul fichier CSV alimente les cinq onglets du tableau de bord}
+\label{fig:archi}
+\end{figure}
+
+Le code est organisé en trois couches. \texttt{src/lib/} contient la logique sans affichage : chargement et indexation des données par pays, formatage des nombres en français, palettes de couleurs et régression par moindres carrés. \texttt{src/components/} regroupe les éléments réutilisables (carte, diagramme de Sankey, tuiles KPI, infobulles, légendes). \texttt{src/pages/} contient un fichier par onglet. Le pays sélectionné est partagé dans \texttt{App.jsx} : cliquer sur un pays de la carte ouvre directement son profil.
+
+Technologies : React~19 et Vite (interface et build), Recharts (courbes, aires, barres, nuage de points, Sankey), d3-geo avec TopoJSON (carte du monde), PapaParse (lecture et export CSV), Python avec pandas (préparation des données).
+
+\subsection{Choix de visualisation}
+\begin{itemize}
+\item \textbf{Vue d'ensemble d'abord, détails à la demande.} L'utilisateur passe du monde au pays, puis à la comparaison et enfin à la décision.
+\item \textbf{Le type de graphique suit la question.} Une carte pour la géographie, des barres classées pour les principaux émetteurs, des aires empilées pour les parties d'un tout, un diagramme de Sankey pour les flux de chaque source vers la production totale, et un nuage de bulles (échelles log) pour comparer richesse et émissions.
+\item \textbf{Couleur.} Une palette de 8 teintes vérifiée pour les daltoniens ; chaque source d'énergie garde la même couleur dans tous les graphiques. La carte utilise une seule teinte bleue découpée en 7 classes par quantiles, pour que chaque couleur couvre à peu près le même nombre de pays.
+\item \textbf{Un seul axe par graphique.} PIB et \co{} sont comparés en indices (2000 = 100) plutôt qu'avec un double axe trompeur.
+\item \textbf{Interactivité.} Infobulles sur chaque élément, curseur temporel avec bouton \emph{Animer}, pays cliquables, curseurs pour l'objectif et l'horizon, table triable et export CSV.
+\end{itemize}
+
+% ======================= 4. RÉSULTATS =======================
+\section{Le tableau de bord et les résultats}
+
+\subsection{Parcours du tableau de bord}
+La \emph{Vue mondiale} (figure~\ref{fig:overview}) s'ouvre sur quatre KPI et une carte animée de six indicateurs au choix. Dix pays émettent 69\,\% du \co{} mondial, et l'Asie concentre presque toute la hausse depuis 1990.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/overview.jpg}
+\caption{Vue mondiale : KPI et carte choroplèthe du \co{} par habitant en 2025}
+\label{fig:overview}
+\end{figure}
+
+Le \emph{Profil pays} (figure~\ref{fig:profile}) explique les émissions d'un pays. Pour la Tunisie, le diagramme de Sankey montre que 96\,\% des 22,3\,TWh d'électricité produits en 2025 sont d'origine fossile, presque entièrement du gaz naturel.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.76\textwidth]{figures/profile.jpg}
+\caption{Profil de la Tunisie : émissions par source, mix électrique et flux de production électrique}
+\label{fig:profile}
+\end{figure}
+
+\subsection{Aide à la décision : le cas de la Tunisie}
+L'onglet \emph{Aide à la décision} (figure~\ref{fig:decision}) ajuste une tendance linéaire sur les dix dernières années de part d'électricité renouvelable, la prolonge jusqu'à l'horizon choisi et la compare à la trajectoire nécessaire pour atteindre l'objectif. Des recommandations sont générées par des règles sur les indicateurs (par exemple, une source au-dessus de 60\,\% de l'électricité, ou une projection inférieure à l'objectif).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/decision.jpg}
+\caption{Aide à la décision pour la Tunisie : recommandations, trajectoire vers 35\,\% en 2030, découplage et pays de référence}
+\label{fig:decision}
+\end{figure}
+
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}X l l@{}}
+\toprule
+\textbf{Indicateur (dernière année)} & \textbf{Tunisie} & \textbf{Référence} \\
+\midrule
+Émissions de \co{} (2025) & 32,7\,Mt, +122\,\% depuis 1990 & Monde : +71\,\% depuis 1990 \\
+\co{} par habitant (2025) & 2,65\,t & Monde : 4,74\,t \\
+Part du gaz dans l'électricité (2025) & 95\,\% & --- \\
+Électricité renouvelable (2025) & 4,0\,\% & Maroc 24\,\%, Égypte 13\,\%, Monde 33,8\,\% \\
+Rythme observé sur 10 ans & +0,15\,pt/an & Nécessaire pour 35\,\% en 2030 : +6,2\,pt/an \\
+Projection pour 2030 & 4,8\,\% & Objectif : 35\,\% \\
+Gain renouvelable sur 10 ans & +1\,pt (76\textsuperscript{e} sur 108) & Pays-Bas +39, Jordanie +24 \\
+\bottomrule
+\end{tabularx}
+\caption{Résultats produits par le tableau de bord pour la Tunisie}
+\label{tab:tunisia}
+\end{table}
+
+Les résultats (tableau~\ref{tab:tunisia}) conduisent à quatre constats :
+\begin{itemize}
+\item \textbf{L'objectif 2030 est hors d'atteinte au rythme actuel.} Il faudrait progresser environ 42 fois plus vite que ces dix dernières années.
+\item \textbf{Une dépendance extrême au gaz.} 95\,\% de l'électricité vient du gaz, ce qui expose le pays aux chocs de prix et d'approvisionnement.
+\item \textbf{Des émissions par habitant modérées.} À 56\,\% de la moyenne mondiale, la Tunisie garde une marge pour se développer sur une voie bas carbone.
+\item \textbf{Un découplage relatif.} De 2000 à 2022, le PIB a augmenté plus vite (indice 180) que le \co{} (indice 157), mais les émissions continuent de croître. La Jordanie, voisine comparable et elle aussi importatrice d'énergie, a gagné 24 points d'électricité renouvelable en dix ans : c'est une référence utile.
+\end{itemize}
+
+\subsection{Limites}
+Les données s'arrêtent en 2025 et le PIB en 2022. Les émissions sont territoriales : elles excluent les biens importés et le changement d'usage des sols. La projection linéaire est une tendance « au fil de l'eau », pas une prévision : les grands projets solaires et éoliens annoncés peuvent modifier brusquement la courbe.
+
+% ======================= CONCLUSION =========================
+\section*{Conclusion générale}
+\markboth{Conclusion générale}{}
+L'Observatoire de la transition énergétique transforme 24\,Mo de fichiers CSV bruts en un outil lisible en quelques secondes : une carte pour situer, un profil pour diagnostiquer, une comparaison pour se situer, et un module qui répond à la question d'un décideur. Appliqué à la Tunisie, il montre que l'objectif de 35\,\% en 2030 exige un changement de rythme radical. Perspectives : simuler des scénarios (par exemple « +1\,GW de solaire en 2028 »), intégrer les prix de l'énergie et les importations de gaz pour chiffrer la dépendance, et ajouter les données nationales (STEG, ANME) pour descendre au niveau régional.
+
+\clearpage
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}
+\bibitem{owidco2} Our World in Data, \emph{CO\textsubscript{2} and Greenhouse Gas Emissions dataset}, \url{https://github.com/owid/co2-data}, consulté le 30 nov.\ 2026.
+\bibitem{owidenergy} Our World in Data, \emph{Energy dataset}, \url{https://github.com/owid/energy-data}, consulté le 30 nov.\ 2026.
+\bibitem{bn2025} Business News, \emph{Énergies renouvelables : la Tunisie accélère vers 35\,\% du mix électrique d'ici 2030}, déc.\ 2025.
+\bibitem{wmc2026} WebManagerCenter, \emph{Transition énergétique en Tunisie : cap sur 35\,\% d'énergies renouvelables d'ici 2030}, avr.\ 2026.
+\end{thebibliography}
+
+\end{document}
