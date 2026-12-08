@@ -2,6 +2,30 @@
 
 Application web interactive (dashboard) de data visualisation : émissions de CO₂ et mix énergétique de 220 pays, 1990–2025, avec un module d'aide à la décision (trajectoire vers un objectif d'énergies renouvelables).
 
+**Démo en ligne :** https://eyadhrif.github.io/Data_Visualization/ · **Rapport :** [report/report.pdf](report/report.pdf) · **Présentation :** [public/presentation.html](public/presentation.html)
+
+## Aperçu
+
+### Vue mondiale
+Carte choroplèthe animée (1990–2025), indicateurs clés et classes par quantiles.
+
+![Vue mondiale](report/figures/overview.jpg)
+
+### Profil pays
+Évolution des émissions, mix électrique et flux énergétiques (Sankey) pour un pays.
+
+![Profil pays](report/figures/profile.jpg)
+
+### Comparer
+Comparaison de plusieurs pays sur un même indicateur.
+
+![Comparer](report/figures/compare.jpg)
+
+### Aide à la décision
+Recommandations automatiques, trajectoire vers un objectif de renouvelables (régression linéaire), découplage PIB/CO₂ et champions de la transition.
+
+![Aide à la décision](report/figures/decision.jpg)
+
 ## Lancer l'application
 
 Prérequis : [Node.js](https://nodejs.org) 20 ou plus.
